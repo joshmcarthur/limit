@@ -212,3 +212,72 @@ final class ZoneChangeConfirmationTests: XCTestCase {
         }
     }
 }
+
+final class LimitDropEngineTests: XCTestCase {
+    private func box(_ name: String, _ limit: Int, lon: Double) -> SpeedZone {
+        let ring = Ring(points: [
+            Coordinate(latitude: -41, longitude: lon), Coordinate(latitude: -41, longitude: lon + 1),
+            Coordinate(latitude: -40, longitude: lon + 1), Coordinate(latitude: -40, longitude: lon),
+        ])!
+        return SpeedZone(name: name, limit: limit, polygons: [Polygon(outer: ring)])!
+    }
+
+    private let west = Coordinate(latitude: -40.5, longitude: 174.5)
+    private let east = Coordinate(latitude: -40.5, longitude: 175.5)
+    private let now = Date(timeIntervalSince1970: 1_000_000)
+
+    private func engine(fast: String = "Z100") -> DriveEngine {
+        DriveEngine(register: SpeedLimitRegister(zones: [box("Z50", 50, lon: 174), box(fast, 100, lon: 175)]),
+                    registerCheckedAt: now)
+    }
+
+    private func drive(_ e: inout DriveEngine, _ at: Coordinate, kmh: Double, second: Double) {
+        let t = now.addingTimeInterval(second)
+        _ = e.ingest(LocationSample(coordinate: at, speedMetresPerSecond: kmh / 3.6, horizontalAccuracy: 5, timestamp: t), now: t)
+    }
+
+    func testAConfirmedDropWhileOverAlertsExactlyOnce() {
+        var e = engine()
+        drive(&e, east, kmh: 80, second: 0)
+        drive(&e, west, kmh: 80, second: 1)
+        XCTAssertFalse(e.takeLimitDrop(), "one fix in the new zone is not confirmed yet")
+        drive(&e, west, kmh: 78, second: 2)
+        XCTAssertTrue(e.takeLimitDrop())
+        XCTAssertFalse(e.takeLimitDrop(), "taking it clears it")
+        drive(&e, west, kmh: 76, second: 3)
+        XCTAssertFalse(e.takeLimitDrop())
+    }
+
+    func testAStrayFixNearTheBoundaryDoesNotAlert() {
+        var e = engine()
+        drive(&e, east, kmh: 80, second: 0)
+        drive(&e, west, kmh: 80, second: 1)
+        drive(&e, east, kmh: 80, second: 2)
+        drive(&e, west, kmh: 80, second: 3)
+        XCTAssertFalse(e.takeLimitDrop())
+    }
+
+    func testADropWhileSlowEnoughDoesNotAlert() {
+        var e = engine()
+        drive(&e, east, kmh: 49, second: 0)
+        drive(&e, west, kmh: 49, second: 1)
+        drive(&e, west, kmh: 49, second: 2)
+        XCTAssertFalse(e.takeLimitDrop())
+    }
+
+    func testTheOpenRoadDefaultCountsAsAHundred() {
+        var e = engine(fast: "DEFAULT SPEED LIMIT")
+        drive(&e, east, kmh: 80, second: 0)
+        drive(&e, west, kmh: 80, second: 1)
+        drive(&e, west, kmh: 80, second: 2)
+        XCTAssertTrue(e.takeLimitDrop())
+    }
+
+    func testALostFixMeansTheNextLimitIsNotADrop() {
+        var e = engine()
+        drive(&e, east, kmh: 80, second: 0)
+        _ = e.state(now: now.addingTimeInterval(60))
+        drive(&e, west, kmh: 80, second: 61)
+        XCTAssertFalse(e.takeLimitDrop())
+    }
+}

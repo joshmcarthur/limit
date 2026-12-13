@@ -12,6 +12,10 @@ public struct LimitSettings: Equatable, Codable, Sendable {
     /// Notice when the drive looks to be over (the person has got out and is walking, or has been still for
     /// a long while) and offer to end it, so location isn't left running in a pocket.
     public var suggestEndingDrive = true
+    /// Sound a short chime when the limit drops and you are over the new one. Off until chosen.
+    public var alertChime = false
+    /// Buzz when the limit drops and you are over the new one. Off until chosen.
+    public var alertHaptic = false
 
     public init() {}
 
@@ -25,6 +29,8 @@ public struct LimitSettings: Equatable, Codable, Sendable {
         overTolerance = try c.decodeIfPresent(Int.self, forKey: .overTolerance) ?? defaults.overTolerance
         hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? defaults.hasCompletedOnboarding
         suggestEndingDrive = try c.decodeIfPresent(Bool.self, forKey: .suggestEndingDrive) ?? defaults.suggestEndingDrive
+        alertChime = try c.decodeIfPresent(Bool.self, forKey: .alertChime) ?? defaults.alertChime
+        alertHaptic = try c.decodeIfPresent(Bool.self, forKey: .alertHaptic) ?? defaults.alertHaptic
     }
 
     /// "+3 km/h"

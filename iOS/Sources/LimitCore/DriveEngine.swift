@@ -67,7 +67,7 @@ public struct DriveState: Equatable, Sendable {
 public struct DriveEngine {
     public var register: SpeedLimitRegister {
         // A new register numbers its zones afresh, so what was matched in the old one no longer means anything.
-        didSet { zone.reset() }
+        didSet { zone.reset(); drops.reset() }
     }
     /// When the register data was last checked against the source; nil if never.
     public var registerCheckedAt: Date?
@@ -85,6 +85,8 @@ public struct DriveEngine {
 
     private var lastSample: LocationSample?
     private var zone = ZoneConfirmer()
+    private var drops = LimitDropDetector()
+    private var dropPending = false
 
     public init(
         register: SpeedLimitRegister = .empty,
@@ -103,7 +105,28 @@ public struct DriveEngine {
         if sample.horizontalAccuracy >= 0, sample.horizontalAccuracy <= maxUsableAccuracy {
             zone.observe(register.lookup(sample.coordinate, at: now, preferring: zone.current), confirmations: zoneChangeConfirmations)
         }
-        return state(now: now)
+        let result = state(now: now)
+        if drops.observe(limit: limitForDropAlert(result.snapshot.sign), speed: result.snapshot.speed,
+                         tolerance: evaluator.tolerance) {
+            dropPending = true
+        }
+        return result
+    }
+
+    /// True once after the confirmed limit drops while the driver is over the new one. The app plays its
+    /// alert when this is true.
+    public mutating func takeLimitDrop() -> Bool {
+        defer { dropPending = false }
+        return dropPending
+    }
+
+    /// The open-road default has no number on the sign but is 100 for this purpose, so 100 to 50 counts.
+    private func limitForDropAlert(_ sign: SignState) -> Int? {
+        switch sign {
+        case .limit(let limit, _): return limit
+        case .openRoad: return zone.current?.limit
+        case .variablePosted, .unknown: return nil
+        }
     }
 
     /// Recompute without a new sample, so a stalled GPS ages out of the display.
@@ -115,6 +138,7 @@ public struct DriveEngine {
             _ = evaluator.evaluate(speed: nil, limit: nil)
             // After a gap the car may be anywhere, so don't hold on to the last zone.
             zone.reset()
+            drops.reset()
             return .searching
         }
 
