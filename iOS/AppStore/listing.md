@@ -89,7 +89,7 @@ The first three appear before someone scrolls. They show the limit on your road,
 >
 > Location is requested as "When In Use" during onboarding, before any driving. Background location runs only while a drive is active, keeping the Lock Screen Live Activity current. The system's blue location indicator stays visible throughout. "End drive" turns location off. Location never leaves the device, and there's no account or analytics.
 >
-> The app has no speed camera, police, or enforcement features. It gives no alerts or sounds while driving.
+> The app has no speed camera, police, or enforcement features. It gives no alerts or sounds while driving unless the driver turns on the optional chime or buzz in Settings. Both are off by default and fire once, only when the limit drops and the driver is over the new limit. The `audio` background mode exists only to play that chime while the app is in the background; the app plays no other audio.
 >
 > The Live Activity appears on the CarPlay dashboard on supported cars with iOS 26 or later. The app isn't a CarPlay app and has no CarPlay entitlement.
 >

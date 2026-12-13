@@ -8,7 +8,7 @@ On iOS it appears in the app, and as a Live Activity on the Lock Screen, in the 
 
 ## Responsible use
 
-Limit is an aid for staying within the speed limit, not a way to get away with exceeding it. A speed limit is a maximum, not a target, and the app never suggests a speed that is safe or acceptable to drive at. The "over" tolerance exists only to absorb GPS error: it is a display setting, not an allowance. The app has no speed camera or enforcement features, and nothing sounds when you go over. Always obey the posted limits and the NZ Road Code, and set the app up before you drive.
+Limit is an aid for staying within the speed limit, not a way to get away with exceeding it. A speed limit is a maximum, not a target, and the app never suggests a speed that is safe or acceptable to drive at. The "over" tolerance exists only to absorb GPS error: it is a display setting, not an allowance. The app has no speed camera or enforcement features, and nothing sounds because of your speed alone. The only alert is optional and off by default: a chime or buzz, once, when the limit drops and you are over the new limit. Always obey the posted limits and the NZ Road Code, and set the app up before you drive.
 
 ## Layout
 

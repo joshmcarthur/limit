@@ -19,7 +19,7 @@ Rules for anything seen while driving: the main screen in its mounted state, the
 
 - The only animation is numbers changing (`.contentTransition(.numericText())`) and the over-limit pill appearing with a short, non-bouncy fade.
 - No flashing, pulsing or repeating animation, ever. Respect Reduce Motion by removing the pill transition.
-- An optional single haptic or chime when the *limit* changes, off by default. Nothing when you go over.
+- An optional single haptic or chime when the *limit drops* and you are over the new limit, off by default (`LimitDropDetector`). Nothing for your speed alone, and nothing when the limit rises or you are already slow enough.
 
 ## Light and dark
 

@@ -36,6 +36,7 @@
 - `LimitCore`: geometry and point-in-polygon, GeoJSON zone parser, grid-indexed register lookup, binary store, ArcGIS downloader with paging and progress, over-limit hysteresis, sign state and freshness, drive engine, settings, sync copy, VoiceOver labels, design tokens.
 - Data: in-force zones only, repeated records dropped, update check before downloading, a weekly check schedule with back-off, manual checks with a floor, school-zone reduced limits by time of day, zone change confirmed over two samples, and blue-green register swaps with a verification gate.
 - Drive-stop check: CoreMotion travel-mode change and a GPS idle backstop, with a notification to end the drive. Unchecked on a device.
+- Limit-drop alert (iOS): optional chime and buzz, off by default, once when the confirmed limit drops and you are over the new one by the over tolerance. Core logic and settings are unit-tested; the app plays `Chime.caf` (`Tools/make-chime.py`) and adds the `audio` background mode. Not yet checked: the sound and buzz on a device, the chime in the background, ducking other audio, CarPlay audio. No look-ahead yet.
 - App: onboarding (3 screens), driving screen (portrait and landscape), settings, about, sync status, location service, Live Activity controller.
 - Widget extension: Live Activity for the Lock Screen, Dynamic Island and CarPlay dashboard (iOS 26 and later). CarPlay needs no separate widget or entitlement.
 - CI: macOS core tests, iOS simulator build.

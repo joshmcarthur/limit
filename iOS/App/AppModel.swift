@@ -30,6 +30,7 @@ final class AppModel {
     @ObservationIgnored private let activity = DriveActivityController()
     @ObservationIgnored private let motion = MotionService()
     @ObservationIgnored private let stopNotifier = StopNotifier()
+    @ObservationIgnored private let alerts = LimitAlerts()
     @ObservationIgnored private var stopDetector = DriveStopDetector()
     @ObservationIgnored private let store: RegisterStore
     @ObservationIgnored private var ticker: Task<Void, Never>?
@@ -124,6 +125,8 @@ final class AppModel {
     private func handle(_ sample: LocationSample) {
         guard isDriving else { return }
         apply(engine.ingest(sample))
+        // Always taken, so a drop that happened with both alerts off can't sound later.
+        if engine.takeLimitDrop() { alerts.play(chime: settings.alertChime, haptic: settings.alertHaptic) }
     }
 
     private func refresh() {
