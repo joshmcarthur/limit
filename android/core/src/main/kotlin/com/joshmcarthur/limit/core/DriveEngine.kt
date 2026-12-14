@@ -102,6 +102,7 @@ class DriveEngine(
         set(value) {
             field = value
             zone.reset()
+            drops.reset()
         }
 
     val evaluator: OverLimitEvaluator = OverLimitEvaluator(tolerance)
@@ -122,6 +123,8 @@ class DriveEngine(
 
     private var lastSample: LocationSample? = null
     private val zone = ZoneConfirmer()
+    private val drops = LimitDropDetector()
+    private var dropPending = false
 
     fun ingest(sample: LocationSample, now: Instant = Instant.now()): DriveState {
         lastSample = sample
@@ -131,7 +134,28 @@ class DriveEngine(
                 zoneChangeConfirmations,
             )
         }
-        return state(now)
+        val result = state(now)
+        if (drops.observe(limitForDropAlert(result.snapshot.sign), result.snapshot.speed, evaluator.tolerance)) {
+            dropPending = true
+        }
+        return result
+    }
+
+    /**
+     * True once after the confirmed limit drops while the driver is over the new one. The app plays its
+     * alert when this is true.
+     */
+    fun takeLimitDrop(): Boolean {
+        val pending = dropPending
+        dropPending = false
+        return pending
+    }
+
+    /** The open-road default has no number on the sign but is 100 for this purpose, so 100 to 50 counts. */
+    private fun limitForDropAlert(sign: SignState): Int? = when (sign) {
+        is SignState.Limit -> sign.value
+        is SignState.OpenRoad -> zone.current?.limit
+        is SignState.VariablePosted, SignState.Unknown -> null
     }
 
     /** Recompute without a new sample, so a stalled GPS ages out of the display. */
@@ -145,6 +169,7 @@ class DriveEngine(
         ) {
             evaluator.evaluate(speed = null, limit = null)
             zone.reset()
+            drops.reset()
             return DriveState.searching
         }
 

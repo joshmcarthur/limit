@@ -13,6 +13,10 @@ data class LimitSettings(
      * a long while) and offer to end it, so location isn't left running in a pocket.
      */
     var suggestEndingDrive: Boolean = true,
+    /** Sound a short chime when the limit drops and you are over the new one. Off until chosen. */
+    var alertChime: Boolean = false,
+    /** Vibrate when the limit drops and you are over the new one. Off until chosen. */
+    var alertHaptic: Boolean = false,
 ) {
     /** "+3 km/h" */
     val toleranceLabel: String
@@ -24,6 +28,8 @@ data class LimitSettings(
         json.put("overTolerance", overTolerance)
         json.put("hasCompletedOnboarding", hasCompletedOnboarding)
         json.put("suggestEndingDrive", suggestEndingDrive)
+        json.put("alertChime", alertChime)
+        json.put("alertHaptic", alertHaptic)
         return json.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -57,6 +63,16 @@ data class LimitSettings(
                     json.getBoolean("suggestEndingDrive")
                 } else {
                     defaults.suggestEndingDrive
+                },
+                alertChime = if (json.has("alertChime") && !json.isNull("alertChime")) {
+                    json.getBoolean("alertChime")
+                } else {
+                    defaults.alertChime
+                },
+                alertHaptic = if (json.has("alertHaptic") && !json.isNull("alertHaptic")) {
+                    json.getBoolean("alertHaptic")
+                } else {
+                    defaults.alertHaptic
                 },
             )
         }

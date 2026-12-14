@@ -281,3 +281,84 @@ class ZoneChangeConfirmationTest {
         }
     }
 }
+
+class LimitDropEngineTest {
+    private fun box(name: String, limit: Int, lon: Double): SpeedZone {
+        val ring = Ring(
+            listOf(
+                Coordinate(latitude = -41.0, longitude = lon),
+                Coordinate(latitude = -41.0, longitude = lon + 1),
+                Coordinate(latitude = -40.0, longitude = lon + 1),
+                Coordinate(latitude = -40.0, longitude = lon),
+            ),
+        )!!
+        return SpeedZone(name = name, limit = limit, polygons = listOf(Polygon(outer = ring)))!!
+    }
+
+    private val west = Coordinate(latitude = -40.5, longitude = 174.5)
+    private val east = Coordinate(latitude = -40.5, longitude = 175.5)
+    private val now: Instant = Instant.ofEpochSecond(1_000_000)
+
+    private fun engine(fast: String = "Z100"): DriveEngine = DriveEngine(
+        register = SpeedLimitRegister(zones = listOf(box("Z50", 50, lon = 174.0), box(fast, 100, lon = 175.0))),
+        registerCheckedAt = now,
+    )
+
+    private fun drive(e: DriveEngine, at: Coordinate, kmh: Double, second: Long) {
+        val t = now.plusSeconds(second)
+        e.ingest(
+            LocationSample(coordinate = at, speedMetresPerSecond = kmh / 3.6, horizontalAccuracy = 5.0, timestamp = t),
+            now = t,
+        )
+    }
+
+    @Test
+    fun aConfirmedDropWhileOverAlertsExactlyOnce() {
+        val e = engine()
+        drive(e, east, kmh = 80.0, second = 0)
+        drive(e, west, kmh = 80.0, second = 1)
+        assertFalse(e.takeLimitDrop(), "one fix in the new zone is not confirmed yet")
+        drive(e, west, kmh = 78.0, second = 2)
+        assertTrue(e.takeLimitDrop())
+        assertFalse(e.takeLimitDrop(), "taking it clears it")
+        drive(e, west, kmh = 76.0, second = 3)
+        assertFalse(e.takeLimitDrop())
+    }
+
+    @Test
+    fun aStrayFixNearTheBoundaryDoesNotAlert() {
+        val e = engine()
+        drive(e, east, kmh = 80.0, second = 0)
+        drive(e, west, kmh = 80.0, second = 1)
+        drive(e, east, kmh = 80.0, second = 2)
+        drive(e, west, kmh = 80.0, second = 3)
+        assertFalse(e.takeLimitDrop())
+    }
+
+    @Test
+    fun aDropWhileSlowEnoughDoesNotAlert() {
+        val e = engine()
+        drive(e, east, kmh = 49.0, second = 0)
+        drive(e, west, kmh = 49.0, second = 1)
+        drive(e, west, kmh = 49.0, second = 2)
+        assertFalse(e.takeLimitDrop())
+    }
+
+    @Test
+    fun theOpenRoadDefaultCountsAsAHundred() {
+        val e = engine(fast = "DEFAULT SPEED LIMIT")
+        drive(e, east, kmh = 80.0, second = 0)
+        drive(e, west, kmh = 80.0, second = 1)
+        drive(e, west, kmh = 80.0, second = 2)
+        assertTrue(e.takeLimitDrop())
+    }
+
+    @Test
+    fun aLostFixMeansTheNextLimitIsNotADrop() {
+        val e = engine()
+        drive(e, east, kmh = 80.0, second = 0)
+        e.state(now.plusSeconds(60))
+        drive(e, west, kmh = 80.0, second = 61)
+        assertFalse(e.takeLimitDrop())
+    }
+}

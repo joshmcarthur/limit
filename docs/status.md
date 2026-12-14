@@ -21,6 +21,7 @@
 
 - `android/`: Gradle modules `:core` (JVM Kotlin port of LimitCore) and `:app` (Compose Material 3).
 - Drive start is explicit. Location uses `LocationManager` (while-using, precise; no Play Services, no background location). Ongoing notification is the Lock Screen surface. Stop detection v1 is GPS idle only.
+- Limit-drop alert (Android): the same optional chime and vibration as iOS, off by default (`LimitDropDetector`, `LimitAlerts`, `limit_chime.wav`). Core logic and settings are unit-tested and `:core:test` passes on JDK 17. Not yet checked: the sound and vibration on a device or emulator, ducking, behaviour with the screen off. No look-ahead yet.
 - Glance 2×2 / 4×1 home widget and a Quick Settings Drive tile.
 - CI: Ubuntu JDK 21, `:core:test` and `:app:assembleDebug`.
 

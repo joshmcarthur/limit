@@ -4,6 +4,8 @@
     python3 Tools/make-chime.py out.wav
     afconvert -f caff -d LEI16 out.wav App/Resources/Chime.caf
 
+Android uses the .wav as it is: android/app/src/main/res/raw/limit_chime.wav.
+
 Written from scratch, so there is no sound licence to track.
 """
 import math
