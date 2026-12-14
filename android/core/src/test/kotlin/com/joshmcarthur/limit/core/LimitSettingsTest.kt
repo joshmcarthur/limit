@@ -14,11 +14,13 @@ class LimitSettingsTest {
         assertFalse(s.hasCompletedOnboarding)
         assertEquals("+3 km/h", s.toleranceLabel)
         assertTrue(s.suggestEndingDrive)
+        assertFalse(s.alertChime)
+        assertFalse(s.alertHaptic)
     }
 
     @Test
     fun roundTrip() {
-        val s = LimitSettings(overTolerance = 5)
+        val s = LimitSettings(overTolerance = 5, alertChime = true, alertHaptic = true)
         assertEquals(s, LimitSettings.decode(s.encoded()))
     }
 

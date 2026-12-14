@@ -24,6 +24,14 @@ struct SettingsView: View {
                 }
             }
             Section {
+                Toggle("Chime when the limit drops", isOn: $model.settings.alertChime)
+                Toggle("Buzz when the limit drops", isOn: $model.settings.alertHaptic)
+            } header: {
+                Text("Limit changes")
+            } footer: {
+                Text("Sounds once when the limit drops and you are over the new limit. Never for your speed alone. A buzz is only felt while Limit is open on screen.")
+            }
+            Section {
                 Toggle("Suggest ending my drive", isOn: $model.settings.suggestEndingDrive)
             } footer: {
                 Text("When you get out and walk off, Limit asks whether the drive is over. After 15 minutes without moving it ends the drive by itself, so location isn’t left on.")

@@ -84,7 +84,7 @@ No 7-inch or 10-inch tablet set, no Chromebook set, no Automotive OS screenshot 
 >
 > Location is requested as while-using (precise) during setup, before any driving. There is no `ACCESS_BACKGROUND_LOCATION` permission. A location foreground service runs only while a drive is active, so the notification stays current when the app isn't in front. "End drive" stops the service. Location never leaves the device, and there's no account or analytics.
 >
-> The app has no speed camera, police, or enforcement features. It gives no alerts or sounds while driving.
+> The app has no speed camera, police, or enforcement features. It gives no alerts or sounds while driving unless the driver turns on the optional chime or vibration in Settings. Both are off by default and fire once, only when the limit drops and the driver is over the new limit.
 >
 > This build does not include Android Auto. An earlier submission declared the Car App Library Navigation category. Play rejected it because Limit does not provide turn-by-turn directions. Limit is a speed-limit display for New Zealand, not a routing app. The in-car surface is the phone in landscape.
 >

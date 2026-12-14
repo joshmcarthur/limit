@@ -7,7 +7,7 @@ Where Limit shows up outside its own screen, and the Android rules each surface 
 - Required anyway: a location foreground service must show a notification while it runs. Make it useful rather than a “Limit is running” placeholder.
 - Use the standard notification template, not a custom view: it adapts to every manufacturer’s shade, to dark mode and to the Lock Screen. Title carries the limit and road, text carries your speed, one action: **End drive**.
 - Large icon is the sign, rendered to a bitmap at the current limit. Small (status bar) icon is the monochrome sign outline.
-- Own notification channel, “Drive in progress”, low importance: silent, no heads-up, no vibration. A second, default-off channel “Limit changes” can carry the optional chime.
+- Own notification channel, “Drive in progress”, low importance: silent, no heads-up, no vibration. The optional limit-drop chime is not a notification: it plays directly as navigation-guidance audio from the foreground service (`LimitAlerts`), so it ducks other audio and needs no second channel.
 - Update the notification when the *limit* changes; update speed no more than once every few seconds. Rapid updates can be rate-limited by the system and cost battery.
 - Recent Android versions add promoted “Live Updates” with a status bar chip. A speed-limit drive may or may not meet the eligibility rules; treat the chip as a bonus to verify, not something the design depends on.
 

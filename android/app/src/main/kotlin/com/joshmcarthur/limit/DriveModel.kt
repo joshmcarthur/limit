@@ -42,6 +42,7 @@ class DriveModel(private val app: Application) {
     private val store = RegisterStore(app.filesDir.toPath().resolve("Register"))
     private val engine = DriveEngine()
     private val location = LocationService(app)
+    private val alerts = LimitAlerts(app)
     private var stopDetector = DriveStopDetector()
     private val sync = SyncStatus()
     private var ticker: Job? = null
@@ -211,6 +212,8 @@ class DriveModel(private val app: Application) {
     private fun handle(sample: LocationSample) {
         if (!_isDriving.value) return
         apply(engine.ingest(sample))
+        // Always taken, so a drop that happened with both alerts off can't sound later.
+        if (engine.takeLimitDrop()) alerts.play(chime = _settings.value.alertChime, haptic = _settings.value.alertHaptic)
     }
 
     private fun refresh() {

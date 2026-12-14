@@ -78,6 +78,27 @@ fun SettingsScreen(model: DriveModel, onAbout: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        Text("Limit changes", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 24.dp, bottom = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("Chime when the limit drops", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(
+                checked = settings.alertChime,
+                onCheckedChange = { value -> model.updateSettings { it.copy(alertChime = value) } },
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("Vibrate when the limit drops", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(
+                checked = settings.alertHaptic,
+                onCheckedChange = { value -> model.updateSettings { it.copy(alertHaptic = value) } },
+            )
+        }
+        Text(
+            "Sounds once when the limit drops and you are over the new limit. Never for your speed alone.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
         TextButton(onClick = onAbout, modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp)) {
             Text("About the data")
         }

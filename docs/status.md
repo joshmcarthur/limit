@@ -21,6 +21,7 @@
 
 - `android/`: Gradle modules `:core` (JVM Kotlin port of LimitCore) and `:app` (Compose Material 3).
 - Drive start is explicit. Location uses `LocationManager` (while-using, precise; no Play Services, no background location). Ongoing notification is the Lock Screen surface. Stop detection v1 is GPS idle only.
+- Limit-drop alert (Android): the same optional chime and vibration as iOS, off by default (`LimitDropDetector`, `LimitAlerts`, `limit_chime.wav`). Core logic and settings are unit-tested and `:core:test` passes on JDK 17. Not yet checked: the sound and vibration on a device or emulator, ducking, behaviour with the screen off. No look-ahead yet.
 - Glance 2×2 / 4×1 home widget and a Quick Settings Drive tile.
 - CI: Ubuntu JDK 21, `:core:test` and `:app:assembleDebug`.
 
@@ -36,6 +37,7 @@
 - `LimitCore`: geometry and point-in-polygon, GeoJSON zone parser, grid-indexed register lookup, binary store, ArcGIS downloader with paging and progress, over-limit hysteresis, sign state and freshness, drive engine, settings, sync copy, VoiceOver labels, design tokens.
 - Data: in-force zones only, repeated records dropped, update check before downloading, a weekly check schedule with back-off, manual checks with a floor, school-zone reduced limits by time of day, zone change confirmed over two samples, and blue-green register swaps with a verification gate.
 - Drive-stop check: CoreMotion travel-mode change and a GPS idle backstop, with a notification to end the drive. Unchecked on a device.
+- Limit-drop alert (iOS): optional chime and buzz, off by default, once when the confirmed limit drops and you are over the new one by the over tolerance. Core logic and settings are unit-tested; the app plays `Chime.caf` (`Tools/make-chime.py`) and adds the `audio` background mode. Not yet checked: the sound and buzz on a device, the chime in the background, ducking other audio, CarPlay audio. No look-ahead yet.
 - App: onboarding (3 screens), driving screen (portrait and landscape), settings, about, sync status, location service, Live Activity controller.
 - Widget extension: Live Activity for the Lock Screen, Dynamic Island and CarPlay dashboard (iOS 26 and later). CarPlay needs no separate widget or entitlement.
 - CI: macOS core tests, iOS simulator build.

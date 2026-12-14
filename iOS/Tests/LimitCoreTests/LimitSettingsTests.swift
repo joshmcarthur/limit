@@ -10,12 +10,16 @@ final class LimitSettingsTests: XCTestCase {
         XCTAssertFalse(s.hasCompletedOnboarding)
         XCTAssertEqual(s.toleranceLabel, "+3 km/h")
         XCTAssertTrue(s.suggestEndingDrive)
+        XCTAssertFalse(s.alertChime, "alerts are off until chosen")
+        XCTAssertFalse(s.alertHaptic)
     }
 
     func testRoundTrip() throws {
         var s = LimitSettings()
         s.overTolerance = 5
         s.showSpeedOnLockScreen = true
+        s.alertChime = true
+        s.alertHaptic = true
         XCTAssertEqual(LimitSettings.decode(s.encoded()), s)
     }
 

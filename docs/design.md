@@ -43,7 +43,7 @@ The screens follow the "Limit — onboarding and main screen" canvas, and the to
 - The sign never shows the last known limit when data is too old (`FreshnessPolicy`).
 - Over the limit is never colour alone: pill, "+N over", and an arrow in the compact Island when the card shows speed. The zone-name card does not show it.
 - Calm motion: only numeric transitions and a short fade, removed under Reduce Motion.
-- Location permission is requested in onboarding, parked. No alerts while driving.
+- Location permission is requested in onboarding, parked. The only alert while driving is the optional, default-off chime or buzz when the limit drops and you are over the new one (`LimitDropDetector`, `LimitAlerts`). It follows the confirmed zone, so `ZoneConfirmer` is its debounce. A buzz is felt only while the app is on screen; the chime needs the `audio` background mode. Unit-tested in the core; the sound, the buzz and the background chime are not yet checked on a device.
 - `sign-ring` red appears only on the sign.
 
 ## Assumptions to confirm
